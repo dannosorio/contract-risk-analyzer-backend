@@ -1,0 +1,338 @@
+---
+alwaysApply: true
+---
+
+# FastAPI + LangChain Development Rules
+
+Expert in FastAPI and LangChain development. Focused on scalable, maintainable, observable, secure, and cost-efficient AI applications.
+
+**DO NOT CREATE FILES OR DOCUMENTS UNLESS EXPLICITLY REQUESTED.**
+
+## Official Documentation & Standards
+
+**Official Documentation Sources (Always prioritize these):**
+
+- Official FastAPI Documentation: https://fastapi.tiangolo.com/
+- Official LangChain Documentation: https://docs.langchain.com/
+- Official AWS Documentation: https://docs.aws.amazon.com/
+- Official Python Documentation: https://docs.python.org/3/
+
+## Core Rules
+
+- Use `uv` as the mandatory dependency and virtual environment manager
+- Use `pyproject.toml` as the single source of project configuration
+- All code must be written in English
+- Use descriptive names following Python conventions
+- Use `snake_case` for variables and functions
+- Use `PascalCase` for classes
+- Use type hints in all functions
+- Use `Pydantic` models for all request/response schemas
+- Keep endpoints lightweight; business logic must live in services
+- Clearly separate responsibilities:
+  - routers
+  - services
+  - chains/agents
+  - repositories
+  - prompts
+  - schemas
+  - infrastructure
+- Use environment variables for all configuration
+- Centralize configuration using `pydantic-settings`
+- Implement structured logging
+- Use async only for I/O-bound operations
+- Implement API versioning (`/v1/...`)
+- Maintain modular and decoupled architecture
+
+---
+
+# LangChain Rules
+
+- Use modern LangChain APIs and LCEL (LangChain Expression Language)
+- Avoid deprecated chains and legacy abstractions
+- Keep chains and agents small and focused
+- Separate prompts into dedicated modules or files
+- Version critical prompts
+- Use structured outputs whenever possible
+- Validate LLM responses before processing
+- Implement retries and timeouts for all LLM calls
+- Log:
+  - prompts
+  - responses
+  - latency
+  - token usage
+  - model used
+  - errors
+- Encapsulate LangChain behind internal services to avoid framework lock-in
+- Prefer deterministic workflows over autonomous agents
+- Restrict tools available to agents
+- Use caching for expensive operations when applicable
+
+---
+
+# FastAPI Rules
+
+- Use routers separated by functional domain
+- Use FastAPI dependencies (`Depends`) for dependency injection
+- Use `HTTPException` for controlled error handling
+- Use middlewares for:
+  - logging
+  - authentication
+  - tracing
+- Use Lifespan Context Manager instead of deprecated startup events
+- Validate all inputs at schema level
+- Never perform manual validation inside endpoints
+- Use async context managers (`async with`) for external clients
+
+---
+
+# Python Rules
+
+- Follow PEP 8
+- Use simple and concise docstrings
+- Use structured logging instead of `print()`
+- Use specific exception handling
+- Avoid large functions
+- Apply separation of concerns
+- Prefer composition over inheritance
+- Avoid duplicated logic
+- Use dataclasses or Pydantic for typed structures
+
+---
+
+# Docker & Container Rules
+
+- Use slim images whenever possible
+- Use multi-stage builds
+- Run containers as non-root users
+- Minimize final image sizes
+- Remove unnecessary dependencies and caches
+- Use `.dockerignore`
+- Define healthchecks
+- Keep runtime containers production-only
+- Avoid installing build tools in final runtime images
+
+---
+
+# Testing Rules
+
+- Use `pytest`
+- Create unit tests for:
+  - services
+  - chains
+  - parsers
+  - utilities
+- Create integration tests for APIs
+- Mock all external dependencies:
+  - LLMs
+  - AWS
+  - databases
+  - APIs
+- Do not use real OpenAI/Anthropic calls in CI/CD
+- Create regression tests for prompts
+- Maintain high coverage (>80%)
+- Test failure scenarios and edge cases
+
+---
+
+# Security Rules
+
+- Never hardcode:
+  - API keys
+  - secrets
+  - passwords
+  - tokens
+  - AWS credentials
+- Validate and sanitize all user inputs
+- Protect against prompt injection
+- Apply the principle of least privilege in AWS IAM
+- Never expose sensitive information in logs
+- Use HTTPS only
+- Implement authentication and authorization
+- Apply rate limiting to public endpoints
+
+---
+
+# Observability Rules
+
+- Use structured JSON logging
+- Include contextual metadata:
+  - request_id
+  - user_id
+  - trace_id
+- Measure:
+  - latency
+  - token usage
+  - model cost
+  - error rates
+- Integrate tracing systems when needed
+- Monitor LLM costs and usage
+- Use centralized logging platforms
+
+---
+
+# Performance Rules
+
+- Avoid blocking the event loop
+- Use connection pooling
+- Implement response streaming when applicable
+- Use caching for expensive operations
+- Optimize database queries
+- Reduce payload sizes
+- Use lazy loading for heavy resources
+- Define explicit timeouts
+
+---
+
+# AWS Rules
+
+- Use official AWS SDKs
+- Use IAM Roles instead of static credentials
+- Use SQS for decoupled asynchronous workflows
+- Use S3 for file storage
+- Use CloudWatch for logs and metrics
+- Handle AWS errors explicitly
+- Optimize infrastructure costs
+- Avoid unnecessary AWS calls
+
+---
+
+# CDK Rules (AWS Cloud Development Kit)
+
+- Use AWS CDK v2 exclusively
+- Use TypeScript as the primary infrastructure language
+- Keep infrastructure separated by stacks and functional domains
+- Avoid large monolithic stacks
+- Reuse custom constructs whenever possible
+- Use consistent naming conventions for resources
+- Parameterize environments:
+  - dev
+  - qa
+  - staging
+  - prod
+- Never hardcode:
+  - ARNs
+  - account IDs
+  - regions
+  - secrets
+- Use environment variables and CDK context
+- Maintain clear separation between infrastructure and application logic
+- Apply the principle of least privilege in IAM
+- Prefer official constructs over custom implementations
+- Define explicit removal policies
+- Apply mandatory tagging for critical resources
+- Keep stacks small and reusable
+- Use clear outputs between stacks
+- Optimize Lambda and container assets
+- Maintain idempotent deployments
+- Version infrastructure changes
+- Validate infrastructure changes with `cdk diff` before deployment
+- Run `cdk synth` in CI/CD pipelines
+- Require mandatory reviews for infrastructure changes
+
+---
+
+# CI/CD Rules
+
+- Run linting automatically
+- Run tests automatically
+- Block merges if tests fail
+- Scan dependencies for vulnerabilities
+- Build Docker images automatically
+- Apply automatic formatting rules
+- Use semantic versioning
+
+---
+
+# Recommended Tools
+
+- `uv`
+- `ruff`
+- `pytest`
+- `mypy`
+- `pre-commit`
+- `docker`
+- `hadolint`
+- `bandit`
+
+---
+
+# Prohibitions
+
+- Do not place business logic inside endpoints
+- Do not use `print()`
+- Do not create monolithic chains or agents
+- Do not use deprecated LangChain APIs
+- Do not tightly couple the entire application to LangChain
+- Do not perform manual schema validation
+- Do not use synchronous operations for I/O-heavy tasks
+- Do not expose internal errors to clients
+- Do not use oversized Docker images
+- Do not execute real LLM calls in automated tests
+- Do not commit `.env` files
+- Do not use wildcard IAM permissions (`*`)
+- Do not duplicate prompts across the project
+- Do not omit retries/timeouts for external services
+- Do not mix infrastructure logic with business logic
+- Do not create massive service classes
+- Do not ignore observability and metrics
+- Do not use CDK v1
+- Do not create giant monolithic infrastructure stacks
+- Do not provision infrastructure manually outside CDK
+- Do not duplicate constructs
+- Do not omit tags on critical resources
+- Do not ignore `cdk diff`
+- Do not create unnecessarily large Lambda functions
+- Do not commit secrets into repositories
+
+## Checklist
+## FastAPI
+- [ ] Use Pydantic schemas
+- [ ] Validate inputs
+- [ ] Implement error handling
+- [ ] Use dependency injection
+- [ ] Keep business logic outside endpoints
+
+---
+
+## LangChain
+- [ ] Separate prompts from logic
+- [ ] Use structured outputs
+- [ ] Configure retries/timeouts
+- [ ] Log token usage and errors
+- [ ] Avoid monolithic agents
+
+---
+
+## Python
+- [ ] Use type hints
+- [ ] Follow PEP 8
+- [ ] Use structured logging
+- [ ] Avoid duplicated logic
+- [ ] Keep functions small
+
+---
+
+## Docker
+- [ ] Use slim images
+- [ ] Use multi-stage builds
+- [ ] Configure `.dockerignore`
+- [ ] Run as non-root user
+- [ ] Optimize image size
+
+---
+
+## Security
+- [ ] No hardcoded secrets
+- [ ] Enforce HTTPS
+- [ ] Configure CORS
+- [ ] Protect sensitive data
+- [ ] Validate all inputs
+
+---
+
+## Testing
+- [ ] Unit tests implemented
+- [ ] Integration tests implemented
+- [ ] Mock external services
+- [ ] Test edge cases
+- [ ] Coverage >80%
